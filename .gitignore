@@ -27,7 +27,8 @@ go.work.sum
 
 # Editors / IDEs
 .idea/
-.vscode/
+.vscode/*
+!.vscode/launch.json
 *.swp
 *~
 
