@@ -29,7 +29,6 @@ func part2(input string) int {
 func distance(program string) int {
 	total := 0
 	current := rune(colors[0])
-	// distances := distanceMap()
 	for _, step := range program {
 		d := strings.IndexRune(colors, step) - strings.IndexRune(colors, current)
 		if d <= 0 {
