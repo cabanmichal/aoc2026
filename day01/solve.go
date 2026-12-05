@@ -6,34 +6,11 @@ import (
 )
 
 func part1(input string) int {
-	counts := makeCounter(input)
-	result := 0
-	for i := 0; i < 3; i++ {
-		max := 0
-		imax := 0
-
-		for j := 0; j < len(counts); j++ {
-			if counts[j] > max {
-				max = counts[j]
-				imax = j
-			}
-		}
-
-		if result == 0 {
-			result = imax
-		} else {
-			result *= imax
-		}
-
-		counts[imax] = 0
-		max = 0
-	}
-
-	return result
+	return solve(input, true)
 }
 
 func part2(input string) int {
-	return 0
+	return solve(input, false)
 }
 
 func makeCounter(input string) []int {
@@ -47,4 +24,43 @@ func makeCounter(input string) []int {
 	}
 
 	return counts
+}
+
+func solve(input string, mostCommon bool) int {
+	counts := makeCounter(input)
+	result := 0
+	for i := 0; i < 3; i++ {
+		var extreme int
+		if mostCommon {
+			extreme = 0
+		} else {
+			extreme = len(counts)
+		}
+		iextreme := 0
+
+		for j := 0; j < len(counts); j++ {
+			if counts[j] == 0 {
+				continue
+			}
+			if (mostCommon && counts[j] > extreme) || (!mostCommon && counts[j] < extreme) {
+				extreme = counts[j]
+				iextreme = j
+			}
+		}
+
+		if result == 0 {
+			result = iextreme
+		} else {
+			result *= iextreme
+		}
+
+		counts[iextreme] = 0
+		if mostCommon {
+			extreme = 0
+		} else {
+			extreme = len(counts)
+		}
+	}
+
+	return result
 }
