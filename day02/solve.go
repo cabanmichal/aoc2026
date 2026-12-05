@@ -41,12 +41,3 @@ func distance(program string) int {
 
 	return total
 }
-
-func distanceMap() map[rune]int {
-	m := make(map[rune]int, len(colors))
-	for i, r := range colors {
-		m[r] = i
-	}
-
-	return m
-}
