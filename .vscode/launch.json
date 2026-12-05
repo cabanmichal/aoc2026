@@ -16,6 +16,30 @@
       "mode": "test",
       "program": "${fileDirname}",
       "cwd": "${fileDirname}"
+    },
+    {
+      "name": "Run day...",
+      "type": "go",
+      "request": "launch",
+      "mode": "auto",
+      "program": "${workspaceFolder}/${input:day}",
+      "cwd": "${workspaceFolder}/${input:day}"
+    },
+    {
+      "name": "Test day...",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "${workspaceFolder}/${input:day}",
+      "cwd": "${workspaceFolder}/${input:day}"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "day",
+      "type": "promptString",
+      "description": "Day folder to debug",
+      "default": "day01"
     }
   ]
 }

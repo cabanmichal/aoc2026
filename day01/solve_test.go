@@ -36,6 +36,6 @@ func TestPart2(t *testing.T) {
 	got := part2(example)
 	want := 193050
 	if got != want {
-		t.Errorf("part2example) = %d, want %d", got, want)
+		t.Errorf("part2(example) = %d, want %d", got, want)
 	}
 }

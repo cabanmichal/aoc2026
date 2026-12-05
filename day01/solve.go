@@ -1,65 +1,49 @@
 package main
 
 import (
+	"cmp"
+	"slices"
 	"strconv"
 	"strings"
 )
 
+type countPair struct {
+	value int
+	count int
+}
+
 func part1(input string) int {
-	return solve(input, true)
+	return solve(input, func(a, b countPair) int { return cmp.Compare(b.count, a.count) })
 }
 
 func part2(input string) int {
-	return solve(input, false)
+	return solve(input, func(a, b countPair) int { return cmp.Compare(a.count, b.count) })
 }
 
-func makeCounter(input string) []int {
-	counts := make([]int, 1000)
-	for _, line := range strings.Split(strings.TrimSpace(input), "\n") {
-		n, err := strconv.Atoi(line)
+func countValues(input string) []countPair {
+	counter := make(map[int]int)
+	for line := range strings.Lines(input) {
+		n, err := strconv.Atoi(strings.Fields(line)[0])
 		if err != nil {
 			panic(err)
 		}
-		counts[n]++
+		counter[n]++
+	}
+
+	counts := make([]countPair, 0, len(counter))
+	for k, v := range counter {
+		counts = append(counts, countPair{k, v})
 	}
 
 	return counts
 }
 
-func solve(input string, mostCommon bool) int {
-	counts := makeCounter(input)
-	result := 0
-	for i := 0; i < 3; i++ {
-		var extreme int
-		if mostCommon {
-			extreme = 0
-		} else {
-			extreme = len(counts)
-		}
-		iextreme := 0
-
-		for j := 0; j < len(counts); j++ {
-			if counts[j] == 0 {
-				continue
-			}
-			if (mostCommon && counts[j] > extreme) || (!mostCommon && counts[j] < extreme) {
-				extreme = counts[j]
-				iextreme = j
-			}
-		}
-
-		if result == 0 {
-			result = iextreme
-		} else {
-			result *= iextreme
-		}
-
-		counts[iextreme] = 0
-		if mostCommon {
-			extreme = 0
-		} else {
-			extreme = len(counts)
-		}
+func solve(input string, order func(a, b countPair) int) int {
+	counts := countValues(input)
+	slices.SortFunc(counts, order)
+	result := 1
+	for _, c := range counts[:3] {
+		result *= c.value
 	}
 
 	return result
