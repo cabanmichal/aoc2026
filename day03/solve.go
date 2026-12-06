@@ -21,39 +21,12 @@ func (g grid) columns() int {
 	return len(g[0])
 }
 
-func (g grid) size() int {
-	return g.rows() * g.columns()
-}
-
 func part1(input string) int {
-	g := toGrid(input)
-	total := 0
-	for r, row := range g {
-		trees := treesInRow(r, row)
-		for i := 0; i < len(trees)-1; i++ {
-			for j := i + 1; j < len(trees); j++ {
-				if allValid(g, squareLoactions(trees[i], trees[j])) {
-					total++
-				}
-			}
-		}
-	}
-
-	return total
+	return countSquares(input, findRightCorners1)
 }
 
 func part2(input string) int {
-	g := toGrid(input)
-	all := findAllTrees(g)
-	total := 0
-	for _, t := range all {
-		for _, r := range findRightTrees(all, t) {
-			if areSquareCorners(g, t, r) {
-				total++
-			}
-		}
-	}
-	return total
+	return countSquares(input, findRightCorners2)
 }
 
 func toGrid(input string) grid {
@@ -63,41 +36,6 @@ func toGrid(input string) grid {
 	}
 
 	return grid
-}
-
-func treesInRow(r int, row []byte) []location {
-	locations := make([]location, 0)
-	for c, v := range row {
-		if v == tree {
-			locations = append(locations, location{r, c})
-		}
-	}
-
-	return locations
-}
-
-func squareLoactions(tl location, tr location) []location {
-	corners := make([]location, 4)
-	d := tr.col - tl.col
-	corners[0] = tl
-	corners[1] = tr
-	corners[2] = location{tl.row + d, tl.col}
-	corners[3] = location{tr.row + d, tr.col}
-
-	return corners
-}
-
-func allValid(g grid, trees []location) bool {
-	for _, loc := range trees {
-		if loc.col >= g.columns() || loc.row >= g.rows() {
-			return false
-		}
-		if g[loc.row][loc.col] != tree {
-			return false
-		}
-	}
-
-	return true
 }
 
 func findAllTrees(g grid) []location {
@@ -113,10 +51,24 @@ func findAllTrees(g grid) []location {
 	return trees
 }
 
-func findRightTrees(trees []location, t location) []location {
+func findRightCorners1(trees []location, t location) []location {
 	filtered := make([]location, 0)
 	for _, loc := range trees {
-		if loc.col >= t.col && loc.row > t.row {
+		if loc.row > t.row {
+			break
+		}
+		if loc.col > t.col && loc.row == t.row {
+			filtered = append(filtered, loc)
+		}
+	}
+
+	return filtered
+}
+
+func findRightCorners2(trees []location, t location) []location {
+	filtered := make([]location, 0)
+	for _, loc := range trees {
+		if loc.col > t.col && loc.row >= t.row {
 			filtered = append(filtered, loc)
 		}
 	}
@@ -135,5 +87,19 @@ func areSquareCorners(g grid, top location, right location) bool {
 	left := location{bottom.row - dr, bottom.col - dc}
 
 	return isTree(g, bottom) && isTree(g, left)
+}
 
+func countSquares(input string, rightCorners func([]location, location) []location) int {
+	g := toGrid(input)
+	trees := findAllTrees(g)
+	total := 0
+	for _, t := range trees {
+		for _, r := range rightCorners(trees, t) {
+			if areSquareCorners(g, t, r) {
+				total++
+			}
+		}
+	}
+
+	return total
 }
