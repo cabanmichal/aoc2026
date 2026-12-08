@@ -1,54 +1,49 @@
 package main
 
 import (
-	"slices"
+	"maps"
 	"strconv"
 	"strings"
 )
 
 type button func(value int) int
 
+type set map[int]struct{}
+
+func (s set) add(item int) {
+	s[item] = struct{}{}
+}
+
+func (s set) update(other set) {
+	maps.Copy(s, other)
+}
+
 func part1(input string) int {
-	numbers := make(map[int]bool)
-	perms := sequences(parseInput(input), 3)
-	for _, p := range perms {
-		numbers[pressButtons(p)] = true
-	}
-
-	total := 0
-	for n := range numbers {
-		total += n
-	}
-
-	return total
+	return sumPossible(parseInput(input), 3)
 }
 
 func part2(input string) int {
-
 	return 0
 }
 
-func sequences(buttons []button, maxLen int) [][]button {
-	var result [][]button
-	var stack [][]button
-
-	for _, b := range buttons {
-		stack = append(stack, []button{b})
-	}
-
-	for len(stack) > 0 {
-		n := len(stack) - 1
-		top := stack[n]
-		result = append(result, top)
-		stack = stack[:n]
-
-		if len(top) < maxLen {
+func sumPossible(buttons []button, presses int) int {
+	seen := make(set)
+	current := make(set)
+	current.add(0)
+	for range presses {
+		next := make(set)
+		for v := range current {
 			for _, b := range buttons {
-				clone := slices.Clone(top)
-				clone = append(clone, b)
-				stack = append(stack, clone)
+				next.add(b(v))
 			}
 		}
+		seen.update(next)
+		current = next
+	}
+
+	result := 0
+	for n := range seen {
+		result += n
 	}
 
 	return result
@@ -144,13 +139,4 @@ func parseButton(input string) button {
 
 	n, _ := strconv.Atoi(input)
 	return appendButton(n)
-}
-
-func pressButtons(buttons []button) int {
-	result := 0
-	for _, b := range buttons {
-		result = b(result)
-	}
-
-	return result
 }

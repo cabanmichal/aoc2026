@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 )
 
@@ -43,43 +42,6 @@ func TestSwap(t *testing.T) {
 			f := swapButton(tt.a, tt.b)
 			if got := f(tt.input); got != tt.want {
 				t.Errorf("swapButton(%d, %d)(%d) = %d, want %d", tt.a, tt.b, tt.input, got, tt.want)
-			}
-		})
-	}
-}
-
-func TestPressButtons(t *testing.T) {
-	tests := []struct {
-		input string
-		want  int
-	}{
-		{"[9][oct][bksp]", 1},
-		{"[9][/2][/2]", 2},
-		{"[9][/2]", 4},
-		{"[9][oct][/2]", 5},
-		{"[9][*9][bksp]", 8},
-		{"[9]", 9},
-		{"[9][oct]", 11},
-		{"[9][oct][oct]", 13},
-		{"[9][/2][*9]", 36},
-		{"[9][*9][/2]", 40},
-		{"[9][9][/2]", 49},
-		{"[9][*9]", 81},
-		{"[9][*9][1->9]", 89},
-		{"[9][9]", 99},
-		{"[9][oct][9]", 119},
-		{"[9][*9][oct]", 121},
-		{"[9][9][oct]", 143},
-		{"[9][*9][*9]", 729},
-		{"[9][*9][9]", 819},
-		{"[9][9][*9]", 891},
-		{"[9][9][9]", 999},
-	}
-
-	for _, tt := range tests {
-		t.Run(fmt.Sprint(tt.input), func(t *testing.T) {
-			if got := pressButtons(parseInput(strings.ReplaceAll(tt.input, "][", "] ["))); got != tt.want {
-				t.Errorf("pressButtons(%q) = %d, want %d", tt.input, got, tt.want)
 			}
 		})
 	}
