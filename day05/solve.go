@@ -1,10 +1,12 @@
 package main
 
 import (
-	"maps"
+	"math"
 	"strconv"
 	"strings"
 )
+
+const displayLimit = 9999
 
 type button func(value int) int
 
@@ -14,8 +16,24 @@ func (s set) add(item int) {
 	s[item] = struct{}{}
 }
 
-func (s set) update(other set) {
-	maps.Copy(s, other)
+func (s set) contains(item int) bool {
+	_, ok := s[item]
+	return ok
+}
+
+func (s set) sum() int {
+	total := 0
+	for v := range s {
+		total += v
+	}
+
+	return total
+}
+
+func capped(b button, limit int) button {
+	return func(value int) int {
+		return min(b(value), limit)
+	}
 }
 
 func part1(input string) int {
@@ -23,30 +41,33 @@ func part1(input string) int {
 }
 
 func part2(input string) int {
-	return 0
+	buttons := parseInput(input)
+	for i, b := range buttons {
+		buttons[i] = capped(b, displayLimit)
+	}
+	return sumPossible(buttons, math.MaxInt)
 }
 
 func sumPossible(buttons []button, presses int) int {
 	seen := make(set)
 	current := make(set)
 	current.add(0)
-	for range presses {
+
+	for i := 0; i < presses && len(current) > 0; i++ {
 		next := make(set)
 		for v := range current {
 			for _, b := range buttons {
-				next.add(b(v))
+				nv := b(v)
+				if !seen.contains(nv) {
+					seen.add(nv)
+					next.add(nv)
+				}
 			}
 		}
-		seen.update(next)
 		current = next
 	}
 
-	result := 0
-	for n := range seen {
-		result += n
-	}
-
-	return result
+	return seen.sum()
 }
 
 func appendButton(n int) button {
